@@ -68,6 +68,8 @@ docker compose exec -w /app node npm run build
 
 For a live preview, run `docker compose run --rm -p 3333:3000 -w /app node npm run dev` and open [localhost:3333](http://localhost:3333). To check or format the frontend, run `npm run lint` or `npm run format` in the same container from `/app`.
 
+There's also a `Makefile` with shortcuts for all of this, see `make help`. Note that the dev server only runs one language at a time: use `make dev-ru` for the Russian version, or `make preview` if you need both languages and a working language switcher.
+
 ## Key Topics Covered
 Examples from the 29 topics include:
 
