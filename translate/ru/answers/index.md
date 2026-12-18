@@ -13,6 +13,7 @@ slug: "/answers"
 * [Продвинутые концепции MySQL](mysql_advanced.md)
 * [Продвинутое тестирование и отладка](testing_debugging_advanced.md)
 * [Архитектура и Highload: масштабируемость, микросервисы и производительность](architecture_highload.md)
+* [Highload и масштабирование на практике](highload.md)
 * [Кэширование: Redis vs Memcached в PHP](caching.md)
 * [Redis: паттерны кэширования, персистентность и масштабирование](redis.md)
 * [Чистый код и лучшие практики программирования](clean_code.md)
