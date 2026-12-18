@@ -58,16 +58,19 @@ For a deeper understanding of isolation levels, check this article: [Understandi
 *   **Scenario**: Transaction A updates a user's balance from $100 to $200. Transaction B reads the balance as $200. Transaction A then encounters an error and rolls back the change.
 *   **Problem**: Transaction B now has "dirty" data ($200) that was never actually committed to the database.
 *   **Solution**: Use **Read Committed** or higher.
+*   **Real-world example**: The last item is in stock. Checkout transaction A sets `stock = 0` and waits for the payment gateway. Customer B opens the product page, reads the uncommitted `0` and sees "Out of stock". The payment fails, A rolls back and `stock` is 1 again, but customer B has already left.
 
 #### 2. Non-Repeatable Read (Read Committed)
 *   **Scenario**: Transaction A reads a product's price as $50. Transaction B then updates the price to $60 and commits. Transaction A reads the same product's price again and sees $60.
 *   **Problem**: Within the same transaction, two identical queries returned different results.
 *   **Solution**: Use **Repeatable Read** or higher.
+*   **Real-world example**: An invoice is built by two different classes in one transaction: one calculates the order total, the other prints the line items. A manager changes a price between their queries, and the total no longer matches the sum of the lines. Nobody wrote the same query twice on purpose; each part of the code simply reads the data itself.
 
 #### 3. Phantom Read (Repeatable Read)
 *   **Scenario**: Transaction A queries all active users (finds 10). Transaction B inserts a new active user and commits. Transaction A queries active users again and finds 11.
 *   **Problem**: A "phantom" row appeared that wasn't there during the first read.
 *   **Solution**: Use **Serializable** (or rely on InnoDB's Next-Key Locking in Repeatable Read which handles many phantom read cases).
+*   **Real-world example**: A daily sales report. The header runs `COUNT(*)` and `SUM(amount)` and gets 100 orders. Then the detail query runs, but a new order has arrived in the meantime, so it returns 101 rows. The report doesn't add up. In InnoDB at Repeatable Read both queries read the same snapshot (MVCC), so the report stays consistent; at Read Committed it doesn't.
 
 #### 4. When to use each?
 *   **Read Committed**: The most common choice for most applications (default in PostgreSQL/Oracle). It offers a good balance between performance and consistency by preventing dirty reads.
