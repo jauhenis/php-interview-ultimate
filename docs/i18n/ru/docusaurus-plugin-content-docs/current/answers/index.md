@@ -16,6 +16,7 @@ slug: '/answers'
 - [Кэширование: Redis vs Memcached в PHP](/answers/caching)
 - [Redis: паттерны кэширования, персистентность и масштабирование](/answers/redis)
 - [Чистый код и лучшие практики программирования](/answers/clean_code)
+- [Composer и инструменты PHP](/answers/composer_tools)
 - [Паттерны проектирования в PHP](/answers/design_patterns)
 - [Doctrine ORM и слой базы данных Symfony](/answers/doctrine)
 - [Концепции Elasticsearch](/answers/elasticsearch)

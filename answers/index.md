@@ -16,6 +16,7 @@ This section contains detailed guides and explanations for various PHP-related t
 * [Caching: Redis vs Memcached in PHP](caching.md)
 * [Redis: Caching Patterns, Persistence and Scaling](redis.md)
 * [Clean Code & Programming Best Practices](clean_code.md)
+* [Composer and PHP Tooling](composer_tools.md)
 * [Design Patterns in PHP](design_patterns.md)
 * [Doctrine ORM & Symfony Database Layer](doctrine.md)
 * [Elasticsearch Concepts](elasticsearch.md)
