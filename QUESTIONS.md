@@ -1531,9 +1531,90 @@ ALTER TABLE users ALTER COLUMN age TYPE SMALLINT;
 - `composer.json`: Lists the required dependencies and their version constraints.
 - `composer.lock`: Stores the exact versions of the packages that were installed.
 
+#### What is the difference between `composer install` and `composer update`?
+**Answer:** `composer install` installs the exact versions from `composer.lock`. `composer update` resolves the newest versions allowed by `composer.json` and rewrites `composer.lock`.
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### What do `^` and `~` mean in Composer version constraints?
+**Answer:** `^1.2.3` allows any version up to the next major release (`>=1.2.3 <2.0.0`). `~1.2.3` allows only the last specified part to grow (`>=1.2.3 <1.3.0`).
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### What is the difference between `require` and `require-dev`?
+**Answer:** `require` lists packages the application needs to run. `require-dev` lists packages needed only for development and tests, such as PHPUnit. `composer install --no-dev` skips them in production.
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### Should you commit the `vendor` directory?
+**Answer:** No. Add `vendor/` to `.gitignore`, because `composer install` recreates it from `composer.json` and `composer.lock`.
+
+[Detailed Guide](answers/composer_tools.md)
+
 ### Middle
 #### What is Autoloading and how does Composer handle it?
 **Answer:** Autoloading automatically loads class files when they are needed. Composer uses PSR-4 (and others) to map namespaces to directories.
+
+#### What autoload types does Composer support?
+**Answer:** `psr-4` maps a namespace prefix to a directory and is the usual choice. `classmap` scans directories for classes, `files` includes files on every request, and `psr-0` is deprecated.
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### How do you optimize the Composer autoloader for production?
+**Answer:** Run `composer install --no-dev --optimize-autoloader`, which turns PSR-4 rules into a class map. `--classmap-authoritative` goes further and never searches the disk for classes missing from the map.
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### Should you commit `composer.lock`?
+**Answer:** In an application, yes: every environment then installs the same versions. A library's lock file is ignored when the library is installed as a dependency, so committing it is optional.
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### What are Composer scripts and plugins?
+**Answer:** Scripts are commands in the `scripts` section of `composer.json`, run by name or on events such as `post-install-cmd`. Plugins are packages that extend Composer itself. Since Composer 2.2, each plugin must be allowed in `config.allow-plugins`.
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### What is `config.platform` used for?
+**Answer:** It tells Composer which PHP version and extensions the production server has. Composer then resolves dependencies for that platform, even if developers run a newer PHP locally.
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### What is PHP-CS-Fixer used for?
+**Answer:** PHP-CS-Fixer automatically fixes code style, such as formatting, spacing and imports, according to a rule set like `@PER-CS`. In CI, it usually runs with `--dry-run` to report violations without changing files.
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### What is Rector used for?
+**Answer:** Rector refactors code automatically, for example to use newer PHP syntax or upgrade a framework version. It changes code by rules that you enable in its configuration.
+
+[Detailed Guide](answers/composer_tools.md)
+
+### Senior
+#### How do you resolve a dependency conflict in Composer?
+**Answer:** Read the constraint chain in the error and use `composer why-not vendor/package 2.0` to see what blocks a version. Then update the related packages together with `composer update vendor/package -W`, or change your constraints.
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### What do `provide`, `replace` and `conflict` mean in `composer.json`?
+**Answer:** `provide` declares that the package implements a virtual package such as `psr/log-implementation`. `replace` means the package contains another package's code, so that package is not installed. `conflict` lists versions that cannot be installed together with it.
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### How do you keep Composer dependencies secure?
+**Answer:** Run `composer audit` in CI to check installed packages against known vulnerabilities, and commit `composer.lock` so builds use reviewed versions. Allow only trusted plugins, because they run code during installation.
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### How do you use private packages in Composer?
+**Answer:** Add their source in the `repositories` section: a Git repository (`vcs`), a private registry such as Private Packagist or Satis, or a local directory (`path`). Store credentials in `auth.json` or the `COMPOSER_AUTH` environment variable, not in `composer.json`.
+
+[Detailed Guide](answers/composer_tools.md)
+
+#### How do you profile a PHP application?
+**Answer:** Use an APM such as New Relic or Datadog to find slow endpoints, then a profiler such as Blackfire or XHProf to see which calls take the time.
+
+[Detailed Guide](answers/composer_tools.md)
 
 ## 13. Caching & Redis
 
@@ -1541,12 +1622,89 @@ ALTER TABLE users ALTER COLUMN age TYPE SMALLINT;
 #### What is Caching?
 **Answer:** Storing data in a temporary storage area (like RAM) to retrieve it faster on subsequent requests.
 
+#### What is Redis and what is it used for besides caching?
+**Answer:** Redis is an in-memory key-value store with built-in data structures. Besides caching, PHP projects use it for sessions, queues, counters, rate limiting and distributed locks.
+
+[Detailed Guide](answers/redis.md)
+
+#### What is TTL in Redis and how does key expiration work?
+**Answer:** TTL is a key's lifetime, set with `EXPIRE key 60` or `SET key value EX 60`. `TTL key` returns the remaining seconds. Redis deletes an expired key when a client accesses it and in a periodic background cycle.
+
+[Detailed Guide](answers/redis.md)
+
+#### Why is Redis fast?
+**Answer:** It keeps data in RAM, and a single thread executes commands one at a time, so commands need no locks. As a result, one slow command delays every other client.
+
 ### Middle
 #### Redis vs Memcached
 **Answer:** 
 - **Redis:** Supports various data types (strings, lists, sets, etc.), persistence, and pub/sub.
 - **Memcached:** Simple key-value store, mostly for simple caching.
 [Redis vs Memcached Comparison](answers/caching.md)
+
+#### What are the most used Redis data types?
+**Answer:** Strings for values and counters, hashes for objects, lists for simple queues, sets for unique values and sorted sets for rankings. See the [full list of Redis data types](https://redis.io/docs/latest/develop/data-types/).
+
+#### What caching strategies do you know?
+**Answer:** Cache-aside is the most common in PHP: read from the cache and, on a miss, load the data from the database and store it. Other strategies are read-through, write-through, write-behind and refresh-ahead.
+
+[Detailed Guide](answers/redis.md)
+
+#### How do you invalidate a cache?
+**Answer:** Use a TTL, delete the key after the database transaction commits, or change a version or tag to invalidate a group of keys. Deleting is safer than writing the new value, because concurrent writers cannot leave an older value in the cache.
+
+[Detailed Guide](answers/redis.md)
+
+#### What happens when Redis runs out of memory?
+**Answer:** At `maxmemory`, Redis applies the `maxmemory-policy` setting. The default `noeviction` rejects writes. A Redis instance used only as a cache usually uses `allkeys-lru` or `allkeys-lfu`.
+
+[Detailed Guide](answers/redis.md)
+
+#### How does Redis persistence work: RDB vs AOF?
+**Answer:** RDB saves periodic snapshots, which are compact and fast to load, but writes since the last snapshot are lost. AOF logs every write. With `appendfsync everysec`, you lose at most about one second of writes.
+
+[Detailed Guide](answers/redis.md)
+
+#### Why should you avoid `KEYS *` in production?
+**Answer:** `KEYS` scans the whole keyspace in one call and blocks all other clients until it finishes. Use `SCAN`, which iterates with a cursor in small batches.
+
+[Detailed Guide](answers/redis.md)
+
+#### What is the difference between pipelining and transactions (MULTI/EXEC)?
+**Answer:** Pipelining sends many commands in one network round trip, but other clients' commands can run between them. `MULTI`/`EXEC` runs the queued commands as one isolated block, but does not roll back if one of them fails.
+
+[Detailed Guide](answers/redis.md)
+
+#### phpredis vs Predis: what is the difference?
+**Answer:** phpredis is a PHP extension written in C. Predis is a Composer package written in PHP.
+
+[Detailed Guide](answers/redis.md)
+
+### Senior
+#### What is a cache stampede and how do you prevent it?
+**Answer:** When a frequently read key expires, many requests miss the cache at once and rebuild the same value, which overloads the database. Let one process rebuild the value under a lock, refresh it before it expires, or serve the old value while it refreshes.
+
+[Detailed Guide](answers/redis.md)
+
+#### What are cache penetration and cache avalanche?
+**Answer:** Penetration means requests for data that does not exist always reach the database. Cache the empty result for a short time. An avalanche happens when many keys expire at once or a cache node restarts empty. Add random jitter to TTLs.
+
+[Detailed Guide](answers/redis.md)
+
+#### Redis Sentinel vs Redis Cluster: what is the difference?
+**Answer:** Sentinel adds automatic failover to one master and its replicas, but does not shard data. Cluster shards keys across several masters and includes failover.
+
+[Detailed Guide](answers/redis.md)
+
+#### How do you implement a rate limiter with Redis?
+**Answer:** The simplest approach is a fixed window: increment a key per user and minute with `INCR` and set its TTL on the first request. Run both commands in one Lua script so they execute atomically.
+
+[Detailed Guide](answers/redis.md)
+
+#### Redis Pub/Sub vs Redis Streams: when should you use which?
+**Answer:** Pub/Sub delivers a message only to subscribers connected at that moment and does not store it. Streams store messages, and consumer groups let workers acknowledge each message, so none is lost while a worker is offline.
+
+[Detailed Guide](answers/redis.md)
 
 ---
 
@@ -1943,6 +2101,17 @@ However, it would **not** be fully in compliance with the **Uniform Interface** 
 
 ## 21. Elasticsearch
 
+### Junior
+#### What are the core concepts of Elasticsearch: cluster, node, index, document, shard and replica?
+**Answer:** A cluster is a group of nodes, and a node is one Elasticsearch server. An index stores JSON documents and is split into primary shards spread across nodes. A replica is a copy of a shard on another node.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+#### When should you use Elasticsearch, and why not as the primary database?
+**Answer:** Use it for full-text search, filtering with facets and log analytics. It has no multi-document transactions or joins, and new documents become searchable only after a refresh. Keep the source of truth in a relational database and sync Elasticsearch from it.
+
+[Detailed Guide](answers/elasticsearch.md)
+
 ### Middle
 #### What is Elasticsearch and its main features?
 **Answer:** A distributed, RESTful search and analytics engine built on top of Apache Lucene. It provides fast search capabilities across large datasets.
@@ -1953,6 +2122,72 @@ However, it would **not** be fully in compliance with the **Uniform Interface** 
 
 #### What are Analyzers?
 **Answer:** Components that process text during indexing or searching. They consist of a Character Filter, a Tokenizer, and a Token Filter.
+
+#### What is the difference between `text` and `keyword` fields?
+**Answer:** A `text` field is analyzed into tokens for full-text search. A `keyword` field stores the exact value and is used for filters, sorting and aggregations.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+#### What is the difference between `match` and `term` queries?
+**Answer:** `match` analyzes the search string and runs a full-text search on a `text` field. `term` looks for the exact value without analysis and is meant for `keyword`, numeric and date fields.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+#### What is the difference between query context and filter context?
+**Answer:** Query context calculates a relevance score, while filter context only checks whether a document matches and can be cached. In a `bool` query, put full-text conditions in `must` or `should` and exact conditions in `filter`.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+#### How does Elasticsearch calculate relevance?
+**Answer:** It uses BM25 by default. A document scores higher when the term appears more often in it, the term is rare in the index and the field is short.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+#### How do you paginate deep into search results?
+**Answer:** `from` and `size` become expensive on deep pages and are limited to 10,000 results by default. Use `search_after` with a point in time (PIT) instead.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+#### What are aggregations?
+**Answer:** Aggregations calculate statistics over the documents a query matches, like `GROUP BY` in SQL. Bucket aggregations such as `terms` group documents, and metric aggregations such as `avg` calculate values.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+#### How do you index many documents efficiently?
+**Answer:** Use the Bulk API, which sends many operations in one request. Check the response for item errors, because `_bulk` returns HTTP 200 even when some operations fail.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+#### What do the green, yellow and red cluster statuses mean?
+**Answer:** Green means all shards are allocated. Yellow means some replicas are not allocated, but all data is available. Red means at least one primary shard is missing, so some data is unavailable.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+### Senior
+#### How do you keep Elasticsearch in sync with the primary database?
+**Answer:** After a database commit, publish an event and let a worker reindex the record, or stream changes with CDC such as Debezium. Use the record's primary key as the document `_id` so reindexing is idempotent.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+#### How do you change a mapping without downtime?
+**Answer:** Create a new index with the new mapping, copy the data into it, and switch an alias that the application queries. An existing field's type cannot be changed in place.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+#### How do you choose the number of shards and replicas?
+**Answer:** Keep shards roughly between 10 and 50 GB and avoid many small shards. The number of primary shards is fixed when the index is created, while replicas can be changed at any time.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+#### Why is a document not searchable right after indexing?
+**Answer:** Documents become searchable only after a refresh, which runs every second by default. The translog keeps written documents durable until a flush commits them to disk.
+
+[Detailed Guide](answers/elasticsearch.md)
+
+#### How do you implement autocomplete and typo-tolerant search?
+**Answer:** Use `fuzziness` in a `match` query for typos. For autocomplete, use edge n-grams, the `search_as_you_type` field type or the completion suggester.
+
+[Detailed Guide](answers/elasticsearch.md)
 
 ---
 
